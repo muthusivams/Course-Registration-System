@@ -1,0 +1,43 @@
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: course-mysql-db
+    environment:
+      MYSQL_ROOT_PASSWORD: Thenu@5612
+      MYSQL_DATABASE: course_reg_sym
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pThenu@5612"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - springmysql-net
+
+  app:
+    build: .
+    container_name: course-registration-app
+    restart: on-failure
+    entrypoint: [ "/bin/sh", "-c", "sleep 15 && java -jar /course-registration.jar" ]  # Add 10 second delay
+    ports:
+      - "8080:8080"
+    environment:
+      MYSQL_URL: jdbc:mysql://mysql-db:3306/course_reg_sym?allowPublicKeyRetrieval=true&useSSL=false
+      MYSQL_USERNAME: root
+      MYSQL_PASSWORD: Thenu@5612
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    networks:
+      - springmysql-net
+
+
+networks:
+  springmysql-net:
+    driver: bridge
+
+volumes:
+  mysql-data:
